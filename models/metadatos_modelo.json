@@ -3,7 +3,7 @@
   "grupo": 21,
   "metodologia": "CRISP-DM",
   "semilla_aleatoria": 21,
-  "fecha_entrenamiento": "2026-12-02 17:19:03",
+  "fecha_entrenamiento": "2026-12-02 18:47:07",
   "dataset_fuente": "UCI Default of Credit Card Clients (ID 350, Yeh & Lien 2009)",
   "tamano_original": 30000,
   "tamano_muestra_80": 24000,
@@ -63,6 +63,168 @@
       "Recall (u=0.50)": 0.278313,
       "Precision (u=0.50)": 0.645895,
       "Accuracy (u=0.50)": 0.806615
+    },
+    {
+      "Modelo": "Árbol Simple (max_depth=3)",
+      "ROC-AUC (CV)": 0.747509,
+      "ROC-AUC Std": 0.006898,
+      "PR-AUC (CV)": 0.47847,
+      "F1 (u=0.50)": 0.446504,
+      "Recall (u=0.50)": 0.331767,
+      "Precision (u=0.50)": 0.689243,
+      "Accuracy (u=0.50)": 0.81849
+    },
+    {
+      "Modelo": "DummyClassifier (Mayoritario)",
+      "ROC-AUC (CV)": 0.5,
+      "ROC-AUC Std": 0.0,
+      "PR-AUC (CV)": 0.221198,
+      "F1 (u=0.50)": 0.0,
+      "Recall (u=0.50)": 0.0,
+      "Precision (u=0.50)": 0.0,
+      "Accuracy (u=0.50)": 0.778802
+    }
+  ],
+  "ablacion_nuevas_variables_cv": [
+    {
+      "Configuración": "HistGradientBoosting Optimizado (CON 3 nuevas variables: 26 vars)",
+      "ROC-AUC (CV)": 0.780678,
+      "ROC-AUC Std": 0.005916,
+      "PR-AUC (CV)": 0.547919,
+      "F1 (u=0.50)": 0.461476,
+      "Recall (u=0.50)": 0.350362
+    },
+    {
+      "Configuración": "HistGradientBoosting Optimizado (SIN 3 nuevas variables: 23 vars)",
+      "ROC-AUC (CV)": 0.777747,
+      "ROC-AUC Std": 0.006,
+      "PR-AUC (CV)": 0.544714,
+      "F1 (u=0.50)": 0.462051,
+      "Recall (u=0.50)": 0.352953
+    }
+  ],
+  "auditoria_fuga_duplicados": {
+    "filas_test_identicas_en_train": 11,
+    "distribucion_default_en_duplicadas": {
+      "0": 7,
+      "1": 4
+    },
+    "roc_auc_test_completo_n4800": 0.786999,
+    "roc_auc_test_sin_duplicadas": 0.787043,
+    "diferencia_roc_auc_sin_vs_con": 4.4e-05
+  },
+  "comparacion_test_modelos": [
+    {
+      "Modelo": "DummyClassifier (Mayoritario)",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.5,
+      "PR-AUC": 0.22125,
+      "Accuracy": 0.77875,
+      "Precision": 0.0,
+      "Recall": 0.0,
+      "F1-Score": 0.0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 1062,
+      "TN": 3738,
+      "Costo_Negocio": 5310.0,
+      "Alertas (%)": 0.0
+    },
+    {
+      "Modelo": "Árbol Simple (max_depth=3)",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.749263,
+      "PR-AUC": 0.491805,
+      "Accuracy": 0.81875,
+      "Precision": 0.696721,
+      "Recall": 0.320151,
+      "F1-Score": 0.43871,
+      "TP": 340,
+      "FP": 148,
+      "FN": 722,
+      "TN": 3590,
+      "Costo_Negocio": 3758.0,
+      "Alertas (%)": 10.166667
+    },
+    {
+      "Modelo": "Árbol Simple (max_depth=3)",
+      "Umbral": 0.16,
+      "ROC-AUC": 0.749263,
+      "PR-AUC": 0.491805,
+      "Accuracy": 0.5375,
+      "Precision": 0.302524,
+      "Recall": 0.835217,
+      "F1-Score": 0.444166,
+      "TP": 887,
+      "FP": 2045,
+      "FN": 175,
+      "TN": 1693,
+      "Costo_Negocio": 2920.0,
+      "Alertas (%)": 61.083333
+    },
+    {
+      "Modelo": "Regresión Logística",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.748659,
+      "PR-AUC": 0.515615,
+      "Accuracy": 0.806042,
+      "Precision": 0.65127,
+      "Recall": 0.265537,
+      "F1-Score": 0.377258,
+      "TP": 282,
+      "FP": 151,
+      "FN": 780,
+      "TN": 3587,
+      "Costo_Negocio": 4051.0,
+      "Alertas (%)": 9.020833
+    },
+    {
+      "Modelo": "Regresión Logística",
+      "Umbral": 0.16,
+      "ROC-AUC": 0.748659,
+      "PR-AUC": 0.515615,
+      "Accuracy": 0.649792,
+      "Precision": 0.355306,
+      "Recall": 0.715631,
+      "F1-Score": 0.474852,
+      "TP": 760,
+      "FP": 1379,
+      "FN": 302,
+      "TN": 2359,
+      "Costo_Negocio": 2889.0,
+      "Alertas (%)": 44.5625
+    },
+    {
+      "Modelo": "HistGradientBoosting Optimizado",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.786999,
+      "PR-AUC": 0.56696,
+      "Accuracy": 0.819583,
+      "Precision": 0.677536,
+      "Recall": 0.352166,
+      "F1-Score": 0.463445,
+      "TP": 374,
+      "FP": 178,
+      "FN": 688,
+      "TN": 3560,
+      "Costo_Negocio": 3618.0,
+      "Alertas (%)": 11.5
+    },
+    {
+      "Modelo": "HistGradientBoosting Optimizado",
+      "Umbral": 0.16,
+      "ROC-AUC": 0.786999,
+      "PR-AUC": 0.56696,
+      "Accuracy": 0.640417,
+      "Precision": 0.35812,
+      "Recall": 0.789077,
+      "F1-Score": 0.492651,
+      "TP": 838,
+      "FP": 1502,
+      "FN": 224,
+      "TN": 2236,
+      "Costo_Negocio": 2622.0,
+      "Alertas (%)": 48.75
     }
   ],
   "metricas_test": [
@@ -95,6 +257,36 @@
       "TN": 2236,
       "Costo_Negocio": 2622.0,
       "Alertas (%)": 48.75
+    }
+  ],
+  "metricas_por_clase_test": [
+    {
+      "Clase / Promedio": "Clase 0 — Sin Mora",
+      "Precisión": 0.908943,
+      "Recall": 0.598181,
+      "F1-Score": 0.721523,
+      "Soporte": 3738
+    },
+    {
+      "Clase / Promedio": "Clase 1 — En Mora",
+      "Precisión": 0.35812,
+      "Recall": 0.789077,
+      "F1-Score": 0.492651,
+      "Soporte": 1062
+    },
+    {
+      "Clase / Promedio": "Promedio Macro",
+      "Precisión": 0.633531,
+      "Recall": 0.693629,
+      "F1-Score": 0.607087,
+      "Soporte": 4800
+    },
+    {
+      "Clase / Promedio": "Promedio Ponderado",
+      "Precisión": 0.787073,
+      "Recall": 0.640417,
+      "F1-Score": 0.670885,
+      "Soporte": 4800
     }
   ],
   "top_variables_importancia": [
