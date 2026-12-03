@@ -1,0 +1,764 @@
+{
+  "proyecto": "Solemne III - Dashboard Interactivo de Riesgo Crediticio",
+  "grupo": 21,
+  "metodologia": "CRISP-DM",
+  "semilla_aleatoria": 21,
+  "fecha_entrenamiento": "2026-12-02 18:47:07",
+  "dataset_fuente": "UCI Default of Credit Card Clients (ID 350, Yeh & Lien 2009)",
+  "tamano_original": 30000,
+  "tamano_muestra_80": 24000,
+  "tamano_train": 19200,
+  "tamano_test": 4800,
+  "tasa_mora_muestra": 0.221208,
+  "modelo_ganador": "HistGradientBoostingClassifier",
+  "mejores_hiperparametros": {
+    "min_samples_leaf": 50,
+    "max_leaf_nodes": 15,
+    "max_iter": 250,
+    "max_bins": 255,
+    "learning_rate": 0.02,
+    "l2_regularization": 0.5
+  },
+  "cv_roc_auc_mejor": 0.780678,
+  "umbral_optimo_negocio": 0.16,
+  "costo_fn_relativo": 5.0,
+  "costo_fp_relativo": 1.0,
+  "comparacion_modelos_cv": [
+    {
+      "Modelo": "Random Forest",
+      "ROC-AUC (CV)": 0.779832,
+      "ROC-AUC Std": 0.006331,
+      "PR-AUC (CV)": 0.544911,
+      "F1 (u=0.50)": 0.462673,
+      "Recall (u=0.50)": 0.354602,
+      "Precision (u=0.50)": 0.665627,
+      "Accuracy (u=0.50)": 0.817812
+    },
+    {
+      "Modelo": "HistGradientBoosting",
+      "ROC-AUC (CV)": 0.778834,
+      "ROC-AUC Std": 0.005707,
+      "PR-AUC (CV)": 0.546191,
+      "F1 (u=0.50)": 0.458937,
+      "Recall (u=0.50)": 0.34801,
+      "Precision (u=0.50)": 0.674089,
+      "Accuracy (u=0.50)": 0.81849
+    },
+    {
+      "Modelo": "Extra Trees",
+      "ROC-AUC (CV)": 0.774832,
+      "ROC-AUC Std": 0.002664,
+      "PR-AUC (CV)": 0.53154,
+      "F1 (u=0.50)": 0.421366,
+      "Recall (u=0.50)": 0.30963,
+      "Precision (u=0.50)": 0.65972,
+      "Accuracy (u=0.50)": 0.811927
+    },
+    {
+      "Modelo": "Regresión Logística",
+      "ROC-AUC (CV)": 0.750041,
+      "ROC-AUC Std": 0.006351,
+      "PR-AUC (CV)": 0.504327,
+      "F1 (u=0.50)": 0.38887,
+      "Recall (u=0.50)": 0.278313,
+      "Precision (u=0.50)": 0.645895,
+      "Accuracy (u=0.50)": 0.806615
+    },
+    {
+      "Modelo": "Árbol Simple (max_depth=3)",
+      "ROC-AUC (CV)": 0.747509,
+      "ROC-AUC Std": 0.006898,
+      "PR-AUC (CV)": 0.47847,
+      "F1 (u=0.50)": 0.446504,
+      "Recall (u=0.50)": 0.331767,
+      "Precision (u=0.50)": 0.689243,
+      "Accuracy (u=0.50)": 0.81849
+    },
+    {
+      "Modelo": "DummyClassifier (Mayoritario)",
+      "ROC-AUC (CV)": 0.5,
+      "ROC-AUC Std": 0.0,
+      "PR-AUC (CV)": 0.221198,
+      "F1 (u=0.50)": 0.0,
+      "Recall (u=0.50)": 0.0,
+      "Precision (u=0.50)": 0.0,
+      "Accuracy (u=0.50)": 0.778802
+    }
+  ],
+  "ablacion_nuevas_variables_cv": [
+    {
+      "Configuración": "HistGradientBoosting Optimizado (CON 3 nuevas variables: 26 vars)",
+      "ROC-AUC (CV)": 0.780678,
+      "ROC-AUC Std": 0.005916,
+      "PR-AUC (CV)": 0.547919,
+      "F1 (u=0.50)": 0.461476,
+      "Recall (u=0.50)": 0.350362
+    },
+    {
+      "Configuración": "HistGradientBoosting Optimizado (SIN 3 nuevas variables: 23 vars)",
+      "ROC-AUC (CV)": 0.777747,
+      "ROC-AUC Std": 0.006,
+      "PR-AUC (CV)": 0.544714,
+      "F1 (u=0.50)": 0.462051,
+      "Recall (u=0.50)": 0.352953
+    }
+  ],
+  "auditoria_fuga_duplicados": {
+    "filas_test_identicas_en_train": 11,
+    "distribucion_default_en_duplicadas": {
+      "0": 7,
+      "1": 4
+    },
+    "roc_auc_test_completo_n4800": 0.786999,
+    "roc_auc_test_sin_duplicadas": 0.787043,
+    "diferencia_roc_auc_sin_vs_con": 4.4e-05
+  },
+  "comparacion_test_modelos": [
+    {
+      "Modelo": "DummyClassifier (Mayoritario)",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.5,
+      "PR-AUC": 0.22125,
+      "Accuracy": 0.77875,
+      "Precision": 0.0,
+      "Recall": 0.0,
+      "F1-Score": 0.0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 1062,
+      "TN": 3738,
+      "Costo_Negocio": 5310.0,
+      "Alertas (%)": 0.0
+    },
+    {
+      "Modelo": "Árbol Simple (max_depth=3)",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.749263,
+      "PR-AUC": 0.491805,
+      "Accuracy": 0.81875,
+      "Precision": 0.696721,
+      "Recall": 0.320151,
+      "F1-Score": 0.43871,
+      "TP": 340,
+      "FP": 148,
+      "FN": 722,
+      "TN": 3590,
+      "Costo_Negocio": 3758.0,
+      "Alertas (%)": 10.166667
+    },
+    {
+      "Modelo": "Árbol Simple (max_depth=3)",
+      "Umbral": 0.16,
+      "ROC-AUC": 0.749263,
+      "PR-AUC": 0.491805,
+      "Accuracy": 0.5375,
+      "Precision": 0.302524,
+      "Recall": 0.835217,
+      "F1-Score": 0.444166,
+      "TP": 887,
+      "FP": 2045,
+      "FN": 175,
+      "TN": 1693,
+      "Costo_Negocio": 2920.0,
+      "Alertas (%)": 61.083333
+    },
+    {
+      "Modelo": "Regresión Logística",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.748659,
+      "PR-AUC": 0.515615,
+      "Accuracy": 0.806042,
+      "Precision": 0.65127,
+      "Recall": 0.265537,
+      "F1-Score": 0.377258,
+      "TP": 282,
+      "FP": 151,
+      "FN": 780,
+      "TN": 3587,
+      "Costo_Negocio": 4051.0,
+      "Alertas (%)": 9.020833
+    },
+    {
+      "Modelo": "Regresión Logística",
+      "Umbral": 0.16,
+      "ROC-AUC": 0.748659,
+      "PR-AUC": 0.515615,
+      "Accuracy": 0.649792,
+      "Precision": 0.355306,
+      "Recall": 0.715631,
+      "F1-Score": 0.474852,
+      "TP": 760,
+      "FP": 1379,
+      "FN": 302,
+      "TN": 2359,
+      "Costo_Negocio": 2889.0,
+      "Alertas (%)": 44.5625
+    },
+    {
+      "Modelo": "HistGradientBoosting Optimizado",
+      "Umbral": 0.5,
+      "ROC-AUC": 0.786999,
+      "PR-AUC": 0.56696,
+      "Accuracy": 0.819583,
+      "Precision": 0.677536,
+      "Recall": 0.352166,
+      "F1-Score": 0.463445,
+      "TP": 374,
+      "FP": 178,
+      "FN": 688,
+      "TN": 3560,
+      "Costo_Negocio": 3618.0,
+      "Alertas (%)": 11.5
+    },
+    {
+      "Modelo": "HistGradientBoosting Optimizado",
+      "Umbral": 0.16,
+      "ROC-AUC": 0.786999,
+      "PR-AUC": 0.56696,
+      "Accuracy": 0.640417,
+      "Precision": 0.35812,
+      "Recall": 0.789077,
+      "F1-Score": 0.492651,
+      "TP": 838,
+      "FP": 1502,
+      "FN": 224,
+      "TN": 2236,
+      "Costo_Negocio": 2622.0,
+      "Alertas (%)": 48.75
+    }
+  ],
+  "metricas_test": [
+    {
+      "Escenario": "Umbral Estándar (0.50)",
+      "ROC-AUC": 0.786999,
+      "PR-AUC": 0.56696,
+      "Accuracy": 0.819583,
+      "Precision": 0.677536,
+      "Recall": 0.352166,
+      "F1-Score": 0.463445,
+      "TP": 374,
+      "FP": 178,
+      "FN": 688,
+      "TN": 3560,
+      "Costo_Negocio": 3618.0,
+      "Alertas (%)": 11.5
+    },
+    {
+      "Escenario": "Umbral Óptimo Negocio (0.16)",
+      "ROC-AUC": 0.786999,
+      "PR-AUC": 0.56696,
+      "Accuracy": 0.640417,
+      "Precision": 0.35812,
+      "Recall": 0.789077,
+      "F1-Score": 0.492651,
+      "TP": 838,
+      "FP": 1502,
+      "FN": 224,
+      "TN": 2236,
+      "Costo_Negocio": 2622.0,
+      "Alertas (%)": 48.75
+    }
+  ],
+  "metricas_por_clase_test": [
+    {
+      "Clase / Promedio": "Clase 0 — Sin Mora",
+      "Precisión": 0.908943,
+      "Recall": 0.598181,
+      "F1-Score": 0.721523,
+      "Soporte": 3738
+    },
+    {
+      "Clase / Promedio": "Clase 1 — En Mora",
+      "Precisión": 0.35812,
+      "Recall": 0.789077,
+      "F1-Score": 0.492651,
+      "Soporte": 1062
+    },
+    {
+      "Clase / Promedio": "Promedio Macro",
+      "Precisión": 0.633531,
+      "Recall": 0.693629,
+      "F1-Score": 0.607087,
+      "Soporte": 4800
+    },
+    {
+      "Clase / Promedio": "Promedio Ponderado",
+      "Precisión": 0.787073,
+      "Recall": 0.640417,
+      "F1-Score": 0.670885,
+      "Soporte": 4800
+    }
+  ],
+  "top_variables_importancia": [
+    {
+      "Variable_Transformada": "MESES_EN_MORA",
+      "Importancia_Media_AUC": 0.056887,
+      "Desviacion_Std": 0.005206
+    },
+    {
+      "Variable_Transformada": "PAY_0",
+      "Importancia_Media_AUC": 0.043497,
+      "Desviacion_Std": 0.002967
+    },
+    {
+      "Variable_Transformada": "UTILIZACION_PROM_CUPO",
+      "Importancia_Media_AUC": 0.011643,
+      "Desviacion_Std": 0.002368
+    },
+    {
+      "Variable_Transformada": "BILL_AMT1",
+      "Importancia_Media_AUC": 0.010635,
+      "Desviacion_Std": 0.001831
+    },
+    {
+      "Variable_Transformada": "RATIO_PAGO_FACTURA",
+      "Importancia_Media_AUC": 0.003441,
+      "Desviacion_Std": 0.000863
+    },
+    {
+      "Variable_Transformada": "LIMIT_BAL",
+      "Importancia_Media_AUC": 0.003345,
+      "Desviacion_Std": 0.001076
+    },
+    {
+      "Variable_Transformada": "PAY_AMT3",
+      "Importancia_Media_AUC": 0.002022,
+      "Desviacion_Std": 0.001174
+    },
+    {
+      "Variable_Transformada": "EDUCATION",
+      "Importancia_Media_AUC": 0.001362,
+      "Desviacion_Std": 0.000587
+    },
+    {
+      "Variable_Transformada": "PAY_AMT2",
+      "Importancia_Media_AUC": 0.001119,
+      "Desviacion_Std": 0.000743
+    },
+    {
+      "Variable_Transformada": "PAY_AMT6",
+      "Importancia_Media_AUC": 0.000941,
+      "Desviacion_Std": 0.000536
+    },
+    {
+      "Variable_Transformada": "MARRIAGE",
+      "Importancia_Media_AUC": 0.000877,
+      "Desviacion_Std": 0.000671
+    },
+    {
+      "Variable_Transformada": "PAY_AMT1",
+      "Importancia_Media_AUC": 0.000845,
+      "Desviacion_Std": 0.000855
+    }
+  ],
+  "umbrales_oof": [
+    {
+      "Umbral": 0.15,
+      "Recall": 0.810925,
+      "Precision": 0.340585,
+      "F1": 0.479699,
+      "Costo_OOF": 10683.0,
+      "Tasa_Alertas_Pct": 52.666667
+    },
+    {
+      "Umbral": 0.16,
+      "Recall": 0.781728,
+      "Precision": 0.355308,
+      "F1": 0.488559,
+      "Costo_OOF": 10659.0,
+      "Tasa_Alertas_Pct": 48.666667
+    },
+    {
+      "Umbral": 0.17,
+      "Recall": 0.750412,
+      "Precision": 0.369593,
+      "F1": 0.49526,
+      "Costo_OOF": 10736.0,
+      "Tasa_Alertas_Pct": 44.911458
+    },
+    {
+      "Umbral": 0.18,
+      "Recall": 0.717919,
+      "Precision": 0.384247,
+      "F1": 0.500575,
+      "Costo_OOF": 10876.0,
+      "Tasa_Alertas_Pct": 41.328125
+    },
+    {
+      "Umbral": 0.19,
+      "Recall": 0.69555,
+      "Precision": 0.405658,
+      "F1": 0.512447,
+      "Costo_OOF": 10793.0,
+      "Tasa_Alertas_Pct": 37.927083
+    },
+    {
+      "Umbral": 0.2,
+      "Recall": 0.670826,
+      "Precision": 0.423958,
+      "F1": 0.519559,
+      "Costo_OOF": 10861.0,
+      "Tasa_Alertas_Pct": 35.0
+    },
+    {
+      "Umbral": 0.21,
+      "Recall": 0.648458,
+      "Precision": 0.4417,
+      "F1": 0.525472,
+      "Costo_OOF": 10946.0,
+      "Tasa_Alertas_Pct": 32.473958
+    },
+    {
+      "Umbral": 0.22,
+      "Recall": 0.628208,
+      "Precision": 0.46,
+      "F1": 0.531104,
+      "Costo_OOF": 11027.0,
+      "Tasa_Alertas_Pct": 30.208333
+    },
+    {
+      "Umbral": 0.23,
+      "Recall": 0.611726,
+      "Precision": 0.474521,
+      "F1": 0.534458,
+      "Costo_OOF": 11122.0,
+      "Tasa_Alertas_Pct": 28.515625
+    },
+    {
+      "Umbral": 0.24,
+      "Recall": 0.599011,
+      "Precision": 0.489325,
+      "F1": 0.538641,
+      "Costo_OOF": 11170.0,
+      "Tasa_Alertas_Pct": 27.078125
+    },
+    {
+      "Umbral": 0.25,
+      "Recall": 0.582058,
+      "Precision": 0.498789,
+      "F1": 0.537216,
+      "Costo_OOF": 11359.0,
+      "Tasa_Alertas_Pct": 25.8125
+    },
+    {
+      "Umbral": 0.26,
+      "Recall": 0.571227,
+      "Precision": 0.507319,
+      "F1": 0.53738,
+      "Costo_OOF": 11461.0,
+      "Tasa_Alertas_Pct": 24.90625
+    },
+    {
+      "Umbral": 0.27,
+      "Recall": 0.561337,
+      "Precision": 0.515682,
+      "F1": 0.537542,
+      "Costo_OOF": 11554.0,
+      "Tasa_Alertas_Pct": 24.078125
+    },
+    {
+      "Umbral": 0.28,
+      "Recall": 0.551448,
+      "Precision": 0.524172,
+      "F1": 0.537464,
+      "Costo_OOF": 11651.0,
+      "Tasa_Alertas_Pct": 23.270833
+    },
+    {
+      "Umbral": 0.29,
+      "Recall": 0.537556,
+      "Precision": 0.53254,
+      "F1": 0.535036,
+      "Costo_OOF": 11824.0,
+      "Tasa_Alertas_Pct": 22.328125
+    },
+    {
+      "Umbral": 0.3,
+      "Recall": 0.529079,
+      "Precision": 0.540664,
+      "F1": 0.534809,
+      "Costo_OOF": 11909.0,
+      "Tasa_Alertas_Pct": 21.645833
+    },
+    {
+      "Umbral": 0.31,
+      "Recall": 0.520132,
+      "Precision": 0.547595,
+      "F1": 0.53351,
+      "Costo_OOF": 12015.0,
+      "Tasa_Alertas_Pct": 21.010417
+    },
+    {
+      "Umbral": 0.32,
+      "Recall": 0.510949,
+      "Precision": 0.556553,
+      "F1": 0.532777,
+      "Costo_OOF": 12114.0,
+      "Tasa_Alertas_Pct": 20.307292
+    },
+    {
+      "Umbral": 0.33,
+      "Recall": 0.499882,
+      "Precision": 0.563429,
+      "F1": 0.529757,
+      "Costo_OOF": 12265.0,
+      "Tasa_Alertas_Pct": 19.625
+    },
+    {
+      "Umbral": 0.34,
+      "Recall": 0.49117,
+      "Precision": 0.571507,
+      "F1": 0.528302,
+      "Costo_OOF": 12369.0,
+      "Tasa_Alertas_Pct": 19.010417
+    },
+    {
+      "Umbral": 0.35,
+      "Recall": 0.4834,
+      "Precision": 0.579289,
+      "F1": 0.527018,
+      "Costo_OOF": 12461.0,
+      "Tasa_Alertas_Pct": 18.458333
+    },
+    {
+      "Umbral": 0.36,
+      "Recall": 0.474453,
+      "Precision": 0.585075,
+      "F1": 0.523989,
+      "Costo_OOF": 12589.0,
+      "Tasa_Alertas_Pct": 17.9375
+    },
+    {
+      "Umbral": 0.37,
+      "Recall": 0.464328,
+      "Precision": 0.592904,
+      "F1": 0.520798,
+      "Costo_OOF": 12729.0,
+      "Tasa_Alertas_Pct": 17.322917
+    },
+    {
+      "Umbral": 0.38,
+      "Recall": 0.454674,
+      "Precision": 0.604571,
+      "F1": 0.519016,
+      "Costo_OOF": 12843.0,
+      "Tasa_Alertas_Pct": 16.635417
+    },
+    {
+      "Umbral": 0.39,
+      "Recall": 0.438192,
+      "Precision": 0.61197,
+      "F1": 0.510703,
+      "Costo_OOF": 13110.0,
+      "Tasa_Alertas_Pct": 15.838542
+    },
+    {
+      "Umbral": 0.4,
+      "Recall": 0.427125,
+      "Precision": 0.622085,
+      "F1": 0.506492,
+      "Costo_OOF": 13267.0,
+      "Tasa_Alertas_Pct": 15.1875
+    },
+    {
+      "Umbral": 0.41,
+      "Recall": 0.415823,
+      "Precision": 0.631843,
+      "F1": 0.501562,
+      "Costo_OOF": 13434.0,
+      "Tasa_Alertas_Pct": 14.557292
+    },
+    {
+      "Umbral": 0.42,
+      "Recall": 0.408053,
+      "Precision": 0.636898,
+      "F1": 0.497417,
+      "Costo_OOF": 13558.0,
+      "Tasa_Alertas_Pct": 14.171875
+    },
+    {
+      "Umbral": 0.43,
+      "Recall": 0.400753,
+      "Precision": 0.63985,
+      "F1": 0.492833,
+      "Costo_OOF": 13683.0,
+      "Tasa_Alertas_Pct": 13.854167
+    },
+    {
+      "Umbral": 0.44,
+      "Recall": 0.390158,
+      "Precision": 0.642996,
+      "F1": 0.485639,
+      "Costo_OOF": 13870.0,
+      "Tasa_Alertas_Pct": 13.421875
+    },
+    {
+      "Umbral": 0.45,
+      "Recall": 0.384036,
+      "Precision": 0.649542,
+      "F1": 0.482687,
+      "Costo_OOF": 13960.0,
+      "Tasa_Alertas_Pct": 13.078125
+    },
+    {
+      "Umbral": 0.46,
+      "Recall": 0.377678,
+      "Precision": 0.654694,
+      "F1": 0.47902,
+      "Costo_OOF": 14061.0,
+      "Tasa_Alertas_Pct": 12.760417
+    },
+    {
+      "Umbral": 0.47,
+      "Recall": 0.369437,
+      "Precision": 0.657862,
+      "F1": 0.47316,
+      "Costo_OOF": 14206.0,
+      "Tasa_Alertas_Pct": 12.421875
+    },
+    {
+      "Umbral": 0.48,
+      "Recall": 0.361903,
+      "Precision": 0.6625,
+      "F1": 0.468098,
+      "Costo_OOF": 14333.0,
+      "Tasa_Alertas_Pct": 12.083333
+    },
+    {
+      "Umbral": 0.49,
+      "Recall": 0.35531,
+      "Precision": 0.66918,
+      "F1": 0.464165,
+      "Costo_OOF": 14436.0,
+      "Tasa_Alertas_Pct": 11.744792
+    },
+    {
+      "Umbral": 0.5,
+      "Recall": 0.350365,
+      "Precision": 0.676671,
+      "F1": 0.461682,
+      "Costo_OOF": 14506.0,
+      "Tasa_Alertas_Pct": 11.453125
+    },
+    {
+      "Umbral": 0.51,
+      "Recall": 0.344243,
+      "Precision": 0.681267,
+      "F1": 0.457375,
+      "Costo_OOF": 14609.0,
+      "Tasa_Alertas_Pct": 11.177083
+    },
+    {
+      "Umbral": 0.52,
+      "Recall": 0.335766,
+      "Precision": 0.683277,
+      "F1": 0.450268,
+      "Costo_OOF": 14766.0,
+      "Tasa_Alertas_Pct": 10.869792
+    },
+    {
+      "Umbral": 0.53,
+      "Recall": 0.328232,
+      "Precision": 0.687716,
+      "F1": 0.444374,
+      "Costo_OOF": 14898.0,
+      "Tasa_Alertas_Pct": 10.557292
+    },
+    {
+      "Umbral": 0.54,
+      "Recall": 0.32211,
+      "Precision": 0.693712,
+      "F1": 0.439942,
+      "Costo_OOF": 14999.0,
+      "Tasa_Alertas_Pct": 10.270833
+    },
+    {
+      "Umbral": 0.55,
+      "Recall": 0.317165,
+      "Precision": 0.698289,
+      "F1": 0.436205,
+      "Costo_OOF": 15082.0,
+      "Tasa_Alertas_Pct": 10.046875
+    },
+    {
+      "Umbral": 0.56,
+      "Recall": 0.311043,
+      "Precision": 0.70154,
+      "F1": 0.430995,
+      "Costo_OOF": 15192.0,
+      "Tasa_Alertas_Pct": 9.807292
+    },
+    {
+      "Umbral": 0.57,
+      "Recall": 0.306805,
+      "Precision": 0.70585,
+      "F1": 0.427704,
+      "Costo_OOF": 15263.0,
+      "Tasa_Alertas_Pct": 9.614583
+    },
+    {
+      "Umbral": 0.58,
+      "Recall": 0.302096,
+      "Precision": 0.707277,
+      "F1": 0.423362,
+      "Costo_OOF": 15351.0,
+      "Tasa_Alertas_Pct": 9.447917
+    },
+    {
+      "Umbral": 0.59,
+      "Recall": 0.295974,
+      "Precision": 0.709368,
+      "F1": 0.417677,
+      "Costo_OOF": 15465.0,
+      "Tasa_Alertas_Pct": 9.229167
+    },
+    {
+      "Umbral": 0.6,
+      "Recall": 0.28891,
+      "Precision": 0.708839,
+      "F1": 0.410505,
+      "Costo_OOF": 15604.0,
+      "Tasa_Alertas_Pct": 9.015625
+    },
+    {
+      "Umbral": 0.61,
+      "Recall": 0.28114,
+      "Precision": 0.711561,
+      "F1": 0.403038,
+      "Costo_OOF": 15749.0,
+      "Tasa_Alertas_Pct": 8.739583
+    },
+    {
+      "Umbral": 0.62,
+      "Recall": 0.269602,
+      "Precision": 0.712951,
+      "F1": 0.391252,
+      "Costo_OOF": 15971.0,
+      "Tasa_Alertas_Pct": 8.364583
+    },
+    {
+      "Umbral": 0.63,
+      "Recall": 0.255474,
+      "Precision": 0.716645,
+      "F1": 0.376671,
+      "Costo_OOF": 16239.0,
+      "Tasa_Alertas_Pct": 7.885417
+    },
+    {
+      "Umbral": 0.64,
+      "Recall": 0.240876,
+      "Precision": 0.72093,
+      "F1": 0.361101,
+      "Costo_OOF": 16516.0,
+      "Tasa_Alertas_Pct": 7.390625
+    },
+    {
+      "Umbral": 0.65,
+      "Recall": 0.225336,
+      "Precision": 0.7261,
+      "F1": 0.343935,
+      "Costo_OOF": 16811.0,
+      "Tasa_Alertas_Pct": 6.864583
+    }
+  ]
+}
