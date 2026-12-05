@@ -1,9 +1,9 @@
 """
-Dashboard Interactivo de Riesgo Crediticio — Grupo 21 (Solemne III)
+Dashboard de Riesgo Crediticio — Grupo 21 (Solemne III)
 Metodología CRISP-DM | Dataset: Default of Credit Card Clients (UCI ID 350)
 
-Orientado al Jefe de Riesgo Crediticio para priorizar cobranza preventiva,
-calibrar el umbral de decisión y simular el riesgo individual y por lotes.
+Herramienta de apoyo para el Jefe de Riesgo Crediticio orientada a priorizar
+la cobranza preventiva, ajustar el umbral de decisión y evaluar clientes.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from sklearn.metrics import (
     recall_score,
 )
 
-# Asegurar resolución del módulo src.features al deserializar el Pipeline
+# Asegurar que Python encuentre src.features al cargar el pipeline guardado
 RAIZ_PROYECTO = Path(__file__).resolve().parent
 if str(RAIZ_PROYECTO) not in sys.path:
     sys.path.insert(0, str(RAIZ_PROYECTO))
@@ -67,7 +67,7 @@ ESPECIFICACION_CAMPOS: dict[str, dict] = {
         "nombre": "Cupo Crediticio",
         "entero": False,
         "min_exclusivo": 0.0,
-        "rango_txt": "número mayor a 0 NT$ (p. ej., 10.000 a 1.000.000)",
+        "rango_txt": "número mayor a 0 NT$ (ej. 10.000 a 1.000.000)",
     },
     "SEX": {
         "nombre": "Sexo",
@@ -108,7 +108,7 @@ ESPECIFICACION_CAMPOS: dict[str, dict] = {
         col: {
             "nombre": f"Facturación ({col})",
             "entero": False,
-            "rango_txt": "número finito en NT$ (puede ser negativo si existe saldo a favor)",
+            "rango_txt": "número finito en NT$ (puede ser negativo si hay saldo a favor)",
         }
         for col in COLUMNAS_BILL
     },
@@ -126,20 +126,20 @@ ESPECIFICACION_CAMPOS: dict[str, dict] = {
 
 @st.cache_resource
 def cargar_modelo():
-    """Carga el Pipeline entrenado desde models/pipeline_riesgo_grupo21.joblib."""
+    """Carga el pipeline entrenado desde models/pipeline_riesgo_grupo21.joblib."""
     return joblib.load(RUTA_MODELO)
 
 
 @st.cache_data
 def cargar_metadatos() -> dict:
-    """Carga metadatos y métricas oficiales del modelo."""
+    """Carga los metadatos y métricas del modelo."""
     with open(RUTA_METADATOS, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 @st.cache_data
 def cargar_predicciones_test() -> pd.DataFrame:
-    """Carga las predicciones del conjunto Test (4.800 clientes) con etiquetas legibles."""
+    """Carga las predicciones del conjunto de prueba (4.800 clientes) con etiquetas legibles."""
     df = pd.read_csv(RUTA_PREDICCIONES)
     df["SEXO_TXT"] = df["SEX"].map(MAPA_SEXO).fillna("Otro")
     df["EDUCACION_TXT"] = df["EDUCATION"].map(MAPA_EDUCACION).fillna("Otros")
@@ -149,14 +149,14 @@ def cargar_predicciones_test() -> pd.DataFrame:
 
 
 def recomendar_accion(probabilidad: float, umbral: float) -> tuple[str, str, str]:
-    """Delega en src.features.clasificar_riesgo_cliente para mantener lógica única."""
+    """Clasifica el nivel de riesgo y la acción sugerida usando src.features."""
     return clasificar_riesgo_cliente(probabilidad, umbral, incluir_rangos=True)
 
 
 def _validar_valor_campo(
     col: str, valor_crudo, prefijo_fila: str = ""
 ) -> tuple[bool, float | int | None, str | None]:
-    """Valida tipo numérico, finitud y dominio de un campo perteneciente a COLUMNAS_BASE."""
+    """Revisa que el valor sea numérico, finito y esté dentro del rango esperado."""
     spec = ESPECIFICACION_CAMPOS[col]
     nombre = spec["nombre"]
     rango_txt = spec["rango_txt"]
@@ -165,14 +165,14 @@ def _validar_valor_campo(
         return (
             False,
             None,
-            f"{prefijo_fila}{nombre} ({col}): valor vacío o nulo. Ingrese un {rango_txt}.",
+            f"{prefijo_fila}{nombre} ({col}): campo vacío. Ingrese un {rango_txt}.",
         )
 
     if isinstance(valor_crudo, (bool, np.bool_)):
         return (
             False,
             None,
-            f"{prefijo_fila}{nombre} ({col}): el valor booleano '{valor_crudo}' no es válido. Ingrese un {rango_txt}.",
+            f"{prefijo_fila}{nombre} ({col}): el valor '{valor_crudo}' no es válido. Ingrese un {rango_txt}.",
         )
 
     try:
@@ -180,7 +180,7 @@ def _validar_valor_campo(
             return (
                 False,
                 None,
-                f"{prefijo_fila}{nombre} ({col}): contiene valor nulo/NaN. Ingrese un {rango_txt}.",
+                f"{prefijo_fila}{nombre} ({col}): contiene un valor vacío (NaN). Ingrese un {rango_txt}.",
             )
     except (TypeError, ValueError):
         pass
@@ -192,14 +192,14 @@ def _validar_valor_campo(
         return (
             False,
             None,
-            f"{prefijo_fila}{nombre} ({col}): '{valor_crudo}' no es un valor numérico válido. Reemplácelo por un {rango_txt}.",
+            f"{prefijo_fila}{nombre} ({col}): '{valor_crudo}' no es un número válido. Ingrese un {rango_txt}.",
         )
 
     if not np.isfinite(num):
         return (
             False,
             None,
-            f"{prefijo_fila}{nombre} ({col}): valor no finito ('{valor_crudo}'). Ingrese un {rango_txt}.",
+            f"{prefijo_fila}{nombre} ({col}): valor no válido ('{valor_crudo}'). Ingrese un {rango_txt}.",
         )
 
     if spec.get("entero"):
@@ -217,7 +217,7 @@ def _validar_valor_campo(
         return (
             False,
             None,
-            f"{prefijo_fila}{nombre} ({col}): valor {val_limpio} fuera de dominio. Corrija a un {rango_txt}.",
+            f"{prefijo_fila}{nombre} ({col}): valor {val_limpio} fuera de las opciones permitidas. Debe ser un {rango_txt}.",
         )
     if "min_exclusivo" in spec and val_limpio <= spec["min_exclusivo"]:
         return (
@@ -244,17 +244,12 @@ def _validar_valor_campo(
 def validar_registro_individual(
     registro: Mapping | pd.Series | pd.DataFrame,
 ) -> tuple[bool, list[str], pd.DataFrame | None]:
-    """
-    Valida un registro individual frente al esquema y dominio de COLUMNAS_BASE.
-
-    Retorna:
-        (es_valido, lista_errores, dataframe_limpio_1_fila | None)
-    """
+    """Valida los datos de un cliente individual antes de pasarlo al modelo."""
     if isinstance(registro, pd.DataFrame):
         if len(registro) != 1:
             return (
                 False,
-                ["El registro individual debe contener exactamente 1 fila para evaluarse."],
+                ["El registro individual debe tener exactamente 1 fila."],
                 None,
             )
         datos = registro.iloc[0].to_dict()
@@ -265,7 +260,7 @@ def validar_registro_individual(
     else:
         return (
             False,
-            ["Formato de entrada inválido. Se esperaba un diccionario con las 23 columnas requeridas."],
+            ["Formato de datos no válido. Se esperaban las 23 columnas requeridas."],
             None,
         )
 
@@ -273,7 +268,7 @@ def validar_registro_individual(
     faltantes = [c for c in COLUMNAS_BASE if c not in datos]
     if faltantes:
         errores.append(
-            f"Faltan columnas obligatorias en el registro: {', '.join(faltantes)}. "
+            f"Faltan columnas obligatorias: {', '.join(faltantes)}. "
             "Complete las 23 variables base del cliente."
         )
 
@@ -294,7 +289,7 @@ def validar_registro_individual(
 
 
 def generar_plantilla_csv() -> pd.DataFrame:
-    """Genera una plantilla válida con 2 filas ejemplo y las 23 columnas de COLUMNAS_BASE."""
+    """Genera una plantilla CSV de ejemplo con 2 clientes y las 23 columnas requeridas."""
     ejemplos = [
         {
             "LIMIT_BAL": 180000,
@@ -351,7 +346,7 @@ def generar_plantilla_csv() -> pd.DataFrame:
 
 
 def leer_csv_subido(archivo_subido) -> tuple[pd.DataFrame | None, str | None]:
-    """Lee de forma segura un archivo CSV subido en Streamlit detectando archivos vacíos o corruptos."""
+    """Lee un archivo CSV subido por el usuario controlando errores de formato o codificación."""
     if archivo_subido is None:
         return None, "No se seleccionó ningún archivo CSV."
 
@@ -362,7 +357,7 @@ def leer_csv_subido(archivo_subido) -> tuple[pd.DataFrame | None, str | None]:
             else archivo_subido.read()
         )
     except Exception as exc:
-        return None, f"No fue posible leer el archivo subido ({exc}). Verifique que sea un CSV válido."
+        return None, f"No se pudo leer el archivo ({exc}). Verifique que sea un CSV válido."
 
     if isinstance(contenido, str):
         texto = contenido
@@ -370,8 +365,8 @@ def leer_csv_subido(archivo_subido) -> tuple[pd.DataFrame | None, str | None]:
         if not contenido or len(contenido.strip()) == 0:
             return (
                 None,
-                "El archivo CSV está vacío (0 bytes). Descargue la plantilla de ejemplo, "
-                "agregue registros válidos y vuelva a subirlo.",
+                "El archivo CSV está vacío. Descargue la plantilla de ejemplo, "
+                "agregue registros y vuelva a subirlo.",
             )
         texto = None
         for codificacion in ("utf-8-sig", "latin-1"):
@@ -383,14 +378,14 @@ def leer_csv_subido(archivo_subido) -> tuple[pd.DataFrame | None, str | None]:
         if texto is None:
             return (
                 None,
-                "El archivo no tiene una codificación de texto CSV válida (UTF-8 o Latin-1). "
-                "Exporte nuevamente el archivo en formato CSV UTF-8 delimitado por comas.",
+                "No se pudo reconocer la codificación del archivo. "
+                "Guárdelo como CSV UTF-8 separado por comas e inténtelo de nuevo.",
             )
 
     if not texto.strip():
         return (
             None,
-            "El archivo CSV no contiene texto ni encabezados. Descargue la plantilla válida como base.",
+            "El archivo CSV no tiene datos ni encabezados. Use la plantilla descargable como base.",
         )
 
     try:
@@ -398,18 +393,18 @@ def leer_csv_subido(archivo_subido) -> tuple[pd.DataFrame | None, str | None]:
     except pd.errors.EmptyDataError:
         return (
             None,
-            "El archivo CSV está vacío o carece de encabezados. Descargue la plantilla válida como base.",
+            "El archivo CSV está vacío o no tiene encabezados. Use la plantilla descargable como base.",
         )
     except pd.errors.ParserError as exc:
         return (
             None,
-            f"El archivo CSV está mal formateado y no pudo procesarse ({exc}). "
-            "Verifique que utilice comas (,) como separador de columnas y que todas las filas tengan la misma estructura.",
+            f"El archivo CSV tiene errores de formato ({exc}). "
+            "Revise que use comas (,) como separador y que todas las filas tengan las mismas columnas.",
         )
     except Exception as exc:
         return (
             None,
-            f"Error al interpretar el archivo CSV ({exc}). Use la plantilla descargable para asegurar el formato correcto.",
+            f"Error al abrir el archivo CSV ({exc}). Use la plantilla descargable para mantener el formato.",
         )
 
     df.columns = [str(col).strip() for col in df.columns]
@@ -419,19 +414,13 @@ def leer_csv_subido(archivo_subido) -> tuple[pd.DataFrame | None, str | None]:
 def validar_y_predecir_csv(
     df_csv: pd.DataFrame | None, modelo, umbral: float
 ) -> tuple[bool, list[str], pd.DataFrame | None]:
-    """
-    Valida estructura, tipos numéricos, nulos y dominio de un DataFrame cargado desde CSV,
-    y calcula la predicción de mora para los registros válidos.
-
-    Retorna:
-        (sin_errores, lista_mensajes_error, df_predicciones | None)
-    """
+    """Valida columnas y valores de un CSV y calcula la probabilidad de mora por cliente."""
     if df_csv is None or not isinstance(df_csv, pd.DataFrame):
         return (
             False,
             [
-                "No se recibió una tabla CSV válida o el archivo está vacío. "
-                "Descargue la plantilla de ejemplo e intente nuevamente."
+                "El archivo recibido no es una tabla válida o está vacío. "
+                "Descargue la plantilla de ejemplo e inténtelo de nuevo."
             ],
             None,
         )
@@ -440,8 +429,8 @@ def validar_y_predecir_csv(
         return (
             False,
             [
-                "El archivo CSV está vacío o no contiene filas de clientes para evaluar. "
-                "Incluya al menos 1 fila de datos con las 23 columnas de la plantilla."
+                "El archivo CSV no contiene filas de clientes. "
+                "Agregue al menos 1 fila con las 23 columnas de la plantilla."
             ],
             None,
         )
@@ -450,8 +439,8 @@ def validar_y_predecir_csv(
         return (
             False,
             [
-                "El archivo parece estar delimitado por punto y coma (';') o tabulaciones en vez de comas (','). "
-                "Exporte el CSV delimitado por comas (UTF-8) respetando las 23 columnas de la plantilla."
+                "El archivo parece estar separado por punto y coma (';') o tabulaciones en lugar de comas (','). "
+                "Guarde el CSV separado por comas (UTF-8) respetando las 23 columnas."
             ],
             None,
         )
@@ -461,9 +450,8 @@ def validar_y_predecir_csv(
         return (
             False,
             [
-                f"Faltan {len(faltantes)} columna(s) obligatoria(s) en el archivo CSV: {', '.join(faltantes)}. "
-                "Corrija los encabezados para incluir exactamente las 23 columnas requeridas "
-                "(puede usar el botón de plantilla descargable como referencia)."
+                f"Faltan {len(faltantes)} columna(s) obligatoria(s) en el CSV: {', '.join(faltantes)}. "
+                "Revise los encabezados para incluir las 23 columnas requeridas."
             ],
             None,
         )
@@ -497,8 +485,8 @@ def validar_y_predecir_csv(
 
     if total_errores > len(errores_detallados):
         errores_detallados.append(
-            f"... y {total_errores - len(errores_detallados)} error(es) adicional(es) "
-            f"distribuidos en {filas_con_error} fila(s) con datos inválidos."
+            f"... y {total_errores - len(errores_detallados)} error(es) más "
+            f"en {filas_con_error} fila(s) con datos incorrectos."
         )
 
     if not filas_validas:
@@ -531,7 +519,7 @@ def _restablecer_filtros(
     cupo_min: int,
     cupo_max: int,
 ) -> None:
-    """Restablece los filtros de la barra lateral a sus rangos completos."""
+    """Vuelve los filtros de la barra lateral a sus valores iniciales."""
     st.session_state["filtro_edu"] = opciones_edu
     st.session_state["filtro_est"] = opciones_est
     st.session_state["filtro_cupo"] = (cupo_min, cupo_max)
@@ -539,29 +527,27 @@ def _restablecer_filtros(
 
 
 def _mostrar_aviso_filtros_vacios() -> None:
-    """Explica claramente cómo restablecer filtros cuando df_f está vacío sin detener la app."""
+    """Muestra un aviso cuando los filtros seleccionados dejan la tabla sin clientes."""
     st.warning(
-        "**No existen clientes en la cartera Test que coincidan con los filtros seleccionados.**\n\n"
-        "Para restablecer los filtros desde la barra lateral izquierda:\n"
-        "1. Haga clic en el botón **«🔄 Restablecer filtros de cartera»**, o manualmente:\n"
-        "2. Seleccione al menos una opción en **Nivel Educacional** y **Estado Civil**, y amplíe los "
-        "deslizadores de **Rango de Cupo Crediticio (NT$)** y **Meses en Mora**.\n\n"
-        "*Nota: El **Simulador de Cliente** (pestaña 3) y la **Evidencia Técnica del Modelo** (pestaña 4) "
-        "continúan funcionando con normalidad.*"
+        "**No hay clientes en el conjunto de prueba que coincidan con los filtros seleccionados.**\n\n"
+        "Para volver a ver los datos desde el panel izquierdo:\n"
+        "1. Presione el botón **«Restablecer filtros de cartera»**, o bien:\n"
+        "2. Marque al menos una opción en **Nivel Educacional** y **Estado Civil**, y amplíe los "
+        "rangos de **Cupo Crediticio (NT$)** y **Meses en Mora**.\n\n"
+        "*Las pestañas **Simulador de Cliente** y **Gestión Preventiva y Modelo** siguen funcionando normalmente.*"
     )
 
 
 def main() -> None:
     st.set_page_config(
         page_title="Riesgo Crediticio | Grupo 21 - Solemne III",
-        page_icon="💳",
         layout="wide",
         initial_sidebar_state="expanded",
     )
 
     if not (RUTA_MODELO.exists() and RUTA_METADATOS.exists() and RUTA_PREDICCIONES.exists()):
         st.error(
-            "Faltan artefactos del modelo o datos de evaluación. "
+            "No se encontraron los archivos del modelo o de evaluación. "
             "Ejecute primero los cuadernos 01_EDA_y_Preparacion.ipynb y 02_Modelado_y_Evaluacion.ipynb."
         )
         st.stop()
@@ -574,13 +560,13 @@ def main() -> None:
     costo_fn = float(metadatos.get("costo_fn_relativo", 5.0))
     costo_fp = float(metadatos.get("costo_fp_relativo", 1.0))
 
-    # --- Encabezado Ejecutivo ---
-    st.title("💳 Sistema de Alerta Temprana de Mora Crediticia — Grupo 21")
+    # --- Encabezado ---
+    st.title("Sistema de Alerta Temprana de Mora Crediticia — Grupo 21")
     st.caption(
         "Evaluación Solemne III (Metodología CRISP-DM) | "
-        "Dataset UCI ID 350 (*Default of Credit Card Clients*) | "
-        f"Semilla aleatoria: `{metadatos['semilla_aleatoria']}` | "
-        f"Modelo ganador: **{metadatos['modelo_ganador']}**"
+        "Dataset UCI ID 350 (Default of Credit Card Clients) | "
+        f"Semilla: {metadatos['semilla_aleatoria']} | "
+        f"Modelo seleccionado: {metadatos['modelo_ganador']}"
     )
 
     opciones_edu = sorted(df_base["EDUCACION_TXT"].unique().tolist())
@@ -592,9 +578,9 @@ def main() -> None:
     st.session_state.setdefault("filtro_cupo", (cupo_min, cupo_max))
     st.session_state.setdefault("filtro_mora", (0, 6))
 
-    # --- Barra Lateral: Calibración y Filtros ---
+    # --- Barra Lateral: Umbral y Filtros ---
     with st.sidebar:
-        st.header("🎛️ Panel de Control de Riesgo")
+        st.header("Control de Riesgo")
         umbral_activo = st.slider(
             "Umbral de Decisión para Alerta (τ)",
             min_value=0.15,
@@ -602,17 +588,17 @@ def main() -> None:
             value=umbral_sugerido,
             step=0.01,
             help=(
-                f"Umbral óptimo de negocio calculado en OOF (Train): {umbral_sugerido:.2f} "
+                f"Umbral óptimo calculado en validación cruzada (Train): {umbral_sugerido:.2f} "
                 f"(minimiza Costo = {costo_fn:.0f}·FN + {costo_fp:.0f}·FP)."
             ),
         )
         st.info(
-            f"**Umbral óptimo sugerido:** `{umbral_sugerido:.2f}`\n\n"
-            f"Criterio de costo: **FN = {costo_fn:.0f}x**, **FP = {costo_fp:.0f}x**."
+            f"**Umbral sugerido:** `{umbral_sugerido:.2f}`\n\n"
+            f"Relación de costos: **FN = {costo_fn:.0f}x**, **FP = {costo_fp:.0f}x**."
         )
 
         st.divider()
-        st.subheader("🔍 Filtros de Cartera (Test: 4.800)")
+        st.subheader("Filtros de Cartera (Test: 4.800)")
 
         sel_edu = st.multiselect("Nivel Educacional", opciones_edu, key="filtro_edu")
         sel_est = st.multiselect("Estado Civil", opciones_est, key="filtro_est")
@@ -630,13 +616,13 @@ def main() -> None:
             key="filtro_mora",
         )
         st.button(
-            "🔄 Restablecer filtros de cartera",
+            "Restablecer filtros de cartera",
             on_click=_restablecer_filtros,
             args=(opciones_edu, opciones_est, cupo_min, cupo_max),
             width="stretch",
         )
 
-    # Aplicar filtros a la cartera de evaluación sin bloquear pestañas independientes
+    # Aplicar filtros sobre el conjunto de prueba
     mascara = (
         df_base["EDUCACION_TXT"].isin(sel_edu)
         & df_base["ESTADO_CIVIL_TXT"].isin(sel_est)
@@ -648,9 +634,9 @@ def main() -> None:
 
     with st.sidebar:
         if hay_datos_filtrados:
-            st.caption(f"Registros filtrados activos: **{len(df_f):,}** de {len(df_base):,}")
+            st.caption(f"Clientes mostrados: **{len(df_f):,}** de {len(df_base):,}")
         else:
-            st.warning("0 clientes coinciden con los filtros activos.")
+            st.warning("0 clientes coinciden con los filtros seleccionados.")
 
     if hay_datos_filtrados:
         df_f["ALERTA_ACTIVA"] = (df_f["PROBABILIDAD_MORA"] >= umbral_activo).astype(int)
@@ -677,49 +663,50 @@ def main() -> None:
         f1_val = f1_score(y_true, y_pred, zero_division=0)
         acc_val = accuracy_score(y_true, y_pred)
 
-    # --- Pestañas Principales ---
+    # --- Pestañas ---
     tab1, tab2, tab3, tab4 = st.tabs([
-        "📊 Resumen Ejecutivo",
-        "🔎 Factores y Diagnóstico",
-        "🧮 Simulador de Cliente",
-        "📋 Gestión Preventiva y Modelo",
+        "Resumen General",
+        "Factores y Diagnóstico",
+        "Simulador de Cliente",
+        "Gestión Preventiva y Modelo",
     ])
 
     # =========================================================================
-    # TAB 1: RESUMEN EJECUTIVO Y CONTEXTO DEL NEGOCIO
+    # TAB 1: RESUMEN GENERAL Y CONTEXTO DEL PROBLEMA
     # =========================================================================
     with tab1:
         with st.expander(
-            "📌 Contexto Bancario, Fuente, Hallazgo Principal y Limitaciones del Modelo",
+            "Contexto del Problema, Fuente de Datos, Resultados y Alcance",
             expanded=True,
         ):
             col_ctx1, col_ctx2 = st.columns(2)
             with col_ctx1:
                 st.markdown(
-                    "**1. Contexto del problema bancario:** Apoyar al Jefe de Riesgo Crediticio "
-                    "con un sistema de alerta temprana de mora (incumplimiento al mes siguiente) para "
-                    "priorizar cobranza preventiva y resguardar cupos, considerando una asimetría de "
-                    "costos donde omitir un moroso real (FN) cuesta **5x** frente a un contacto preventivo "
-                    "innecesario (FP = **1x**).\n\n"
-                    "**2. Fuente y diseño muestral:** Dataset público *Default of Credit Card Clients* "
-                    "(UCI Machine Learning Repository, **ID 350**; **Yeh & Lien, 2009**), con `30.000` "
-                    "clientes originales. Aplicando `random_state=21`, se utilizó una **muestra "
-                    "estratificada del 80% (`24.000` registros)** particionada en `19.200` clientes de "
-                    "entrenamiento y **`4.800` de evaluación (Test)** (tasa de mora real: `22,12%`)."
+                    "**1. Contexto del problema:** Apoyar al Jefe de Riesgo Crediticio con un sistema "
+                    "de alerta temprana de mora (incumplimiento al mes siguiente) para priorizar la "
+                    "cobranza preventiva y controlar cupos. Se considera que no detectar a un cliente "
+                    "moroso (FN) tiene un costo **5 veces mayor** que realizar una gestión preventiva a "
+                    "un cliente que sí pagará (FP = **1x**).\n\n"
+                    "**2. Fuente y muestra utilizada:** Dataset *Default of Credit Card Clients* (UCI "
+                    "Machine Learning Repository, **ID 350**; Yeh & Lien, 2009), con `30.000` registros "
+                    "originales. Usando `random_state=21`, se trabajó con una **muestra estratificada "
+                    "del 80% (`24.000` clientes)** dividida en `19.200` para entrenamiento y **`4.800` "
+                    "para prueba (Test)** (tasa de mora real: `22,12%`)."
                 )
             with col_ctx2:
                 st.markdown(
-                    "**3. Hallazgo principal:** El modelo ganador (`HistGradientBoostingClassifier` + "
-                    "variables de `src/features.py`) alcanza **`ROC-AUC = 0,787`** en Test. Al calibrar "
-                    "el umbral desde el estándar `0,50` hacia el óptimo de negocio **`τ* = 0,16`**, la "
-                    "**captura de morosos (Recall) sube de `35,2%` a `78,9%`**, reduciendo el **costo "
-                    "operativo esperado en un `27,5%`** (`3.618` → `2.622` unidades).\n\n"
-                    "**4. Interpretación y limitaciones:** El score orienta la priorización preventiva en "
-                    "cuatro segmentos accionables, pero no debe automatizar bloqueos sin supervisión. "
-                    "**Limitaciones:** (a) datos históricos de **Taiwán (2005)** con dinámicas distintas "
-                    "al mercado local; (b) ausencia de ingresos declarados y de información de buró "
-                    "externo; y (c) **requiere un piloto local controlado** para recalibración antes de "
-                    "automatizar ajustes o recortes de cupo."
+                    "**3. Principal resultado:** El modelo `HistGradientBoostingClassifier` junto a las "
+                    "variables creadas en `src/features.py` obtiene un **`ROC-AUC = 0,787`** en Test. "
+                    "Al bajar el umbral de decisión desde `0,50` al valor óptimo **`τ* = 0,16`**, la "
+                    "**detección de morosos (Recall) sube de `35,2%` a `78,9%`**, bajando el **costo "
+                    "total esperado en un `27,5%`** (`3.618` a `2.622` unidades).\n\n"
+                    "**4. Alcance y limitaciones:** El puntaje permite ordenar la cartera en cuatro "
+                    "niveles de riesgo para focalizar llamadas y recordatorios, pero no debe usarse para "
+                    "bloquear tarjetas de forma automática sin revisión. **Limitaciones:** (a) los datos "
+                    "corresponden a **Taiwán (2005)**, por lo que los montos y hábitos difieren del "
+                    "mercado local; (b) no se cuenta con renta declarada ni historial en otras entidades; "
+                    "y (c) **se recomienda realizar un piloto local** antes de aplicar recortes de cupo "
+                    "automáticos."
                 )
 
         if not hay_datos_filtrados:
@@ -728,10 +715,10 @@ def main() -> None:
             c1, c2, c3, c4, c5 = st.columns(5)
             c1.metric("Clientes Filtrados", f"{len(df_f):,}", f"Mora real: {y_true.mean() * 100:.1f}%")
             c2.metric("Clientes Alertados", f"{int(y_pred.sum()):,}", f"{y_pred.mean() * 100:.1f}% de cartera")
-            c3.metric("Captura de Mora (Recall)", f"{recall_val * 100:.1f}%", f"{int(tp)} de {int(y_true.sum())} morosos")
+            c3.metric("Detección de Mora (Recall)", f"{recall_val * 100:.1f}%", f"{int(tp)} de {int(y_true.sum())} morosos")
             c4.metric("Precisión de Alertas", f"{prec_val * 100:.1f}%", f"F1-Score: {f1_val:.3f}")
             c5.metric(
-                "Costo Operativo (5·FN + FP)",
+                "Costo Total (5·FN + FP)",
                 f"{int(costo_activo):,}",
                 f"{ahorro_rel:+.1f}% ahorro vs τ=0.50",
             )
@@ -748,7 +735,7 @@ def main() -> None:
                     barmode="overlay",
                     opacity=0.65,
                     color_discrete_map={"Sin Mora (0)": "#2E86AB", "En Mora (1)": "#D64550"},
-                    title="Distribución de Probabilidad Predicha vs Estado Real",
+                    title="Distribución de Probabilidad Estimada según Estado Real",
                     labels={
                         "PROBABILIDAD_MORA": "Probabilidad Estimada de Mora",
                         "ESTADO_REAL": "Estado Real",
@@ -784,9 +771,9 @@ def main() -> None:
                     color="Tasa_Mora_Pct",
                     text="Tasa_Mora_Pct",
                     color_continuous_scale="RdYlBu_r",
-                    title="Volumen de Cartera y Tasa Real de Mora por Segmento",
+                    title="Cantidad de Clientes y Tasa Real de Mora por Nivel de Riesgo",
                     labels={
-                        "SEGMENTO_DINAMICO": "Segmento de Riesgo",
+                        "SEGMENTO_DINAMICO": "Nivel de Riesgo",
                         "Clientes": "Número de Clientes",
                         "Tasa_Mora_Pct": "Mora Real (%)",
                     },
@@ -794,7 +781,7 @@ def main() -> None:
                 fig_seg.update_traces(texttemplate="%{text:.1f}% mora", textposition="outside")
                 st.plotly_chart(fig_seg, width="stretch")
 
-            # Curva de compromiso métrico según umbral (OOF)
+            # Curva de métricas según umbral (OOF)
             df_umbrales = pd.DataFrame(metadatos["umbrales_oof"])
             fig_u = go.Figure()
             fig_u.add_trace(
@@ -825,10 +812,10 @@ def main() -> None:
                 x=umbral_activo,
                 line_dash="dash",
                 line_color="black",
-                annotation_text=f"Umbral activo ({umbral_activo:.2f})",
+                annotation_text=f"Umbral actual ({umbral_activo:.2f})",
             )
             fig_u.update_layout(
-                title="Sensibilidad de Métricas según Umbral de Decisión (Validación Cruzada OOF)",
+                title="Comportamiento de Métricas según el Umbral de Decisión (Validación Cruzada OOF)",
                 xaxis_title="Umbral de Probabilidad (τ)",
                 yaxis_title="Valor de la Métrica",
                 hovermode="x unified",
@@ -839,7 +826,7 @@ def main() -> None:
     # TAB 2: FACTORES DE RIESGO Y DIAGNÓSTICO
     # =========================================================================
     with tab2:
-        st.subheader("Impacto de las Variables de Negocio Creadas (`src/features.py`)")
+        st.subheader("Comportamiento de las Variables Creadas (src/features.py)")
         if not hay_datos_filtrados:
             _mostrar_aviso_filtros_vacios()
         else:
@@ -871,13 +858,13 @@ def main() -> None:
                     go.Scatter(
                         x=df_mora_meses["MESES_EN_MORA"],
                         y=df_mora_meses["Prob_Media_Pct"],
-                        name="Probabilidad Media Predicha (%)",
+                        name="Probabilidad Media Estimada (%)",
                         mode="lines+markers",
                         line=dict(color="#1D3557", width=3),
                     )
                 )
                 fig_meses.update_layout(
-                    title="Mora Real vs Probabilidad Predicha según MESES_EN_MORA",
+                    title="Mora Real vs Probabilidad Estimada según MESES_EN_MORA",
                     xaxis_title="Meses con atraso en últimos 6 períodos",
                     yaxis_title="Porcentaje (%)",
                     xaxis=dict(dtick=1),
@@ -893,7 +880,7 @@ def main() -> None:
                     x=["Pred: Sin Mora (0)", "Pred: Alerta Mora (1)"],
                     y=["Real: Sin Mora (0)", "Real: En Mora (1)"],
                     title=(
-                        f"Matriz de Confusión Interactiva (Umbral = {umbral_activo:.2f} "
+                        f"Matriz de Confusión (Umbral = {umbral_activo:.2f} "
                         f"| Exactitud = {acc_val * 100:.1f}%)"
                     ),
                 )
@@ -911,11 +898,11 @@ def main() -> None:
                     y="RATIO_PAGO_FACTURA",
                     color="SEGMENTO_DINAMICO",
                     opacity=0.65,
-                    title="Utilización de Cupo vs Ratio de Pago (muestra visual)",
+                    title="Uso de Cupo vs Proporción de Pago (muestra de clientes)",
                     labels={
                         "UTILIZACION_PROM_CUPO": "Utilización Promedio del Cupo",
                         "RATIO_PAGO_FACTURA": "Ratio de Pago / Facturación",
-                        "SEGMENTO_DINAMICO": "Segmento",
+                        "SEGMENTO_DINAMICO": "Nivel de Riesgo",
                     },
                     color_discrete_sequence=["#2E86AB", "#F4A261", "#E76F51", "#D64550"],
                 )
@@ -946,7 +933,7 @@ def main() -> None:
                         "Variable Creada (Grupo 21)": "#D64550",
                         "Variable Original": "#2E86AB",
                     },
-                    title="Top 12 Variables Más Influyentes (Importancia por Permutación)",
+                    title="12 Variables con Mayor Peso en el Modelo (Importancia por Permutación)",
                     labels={
                         "Importancia_Media_AUC": "Caída Media en ROC-AUC",
                         "Variable_Transformada": "Variable",
@@ -955,29 +942,29 @@ def main() -> None:
                 st.plotly_chart(fig_imp, width="stretch")
 
     # =========================================================================
-    # TAB 3: SIMULADOR DE NUEVOS REGISTROS (INDIVIDUAL + CARGA CSV)
+    # TAB 3: SIMULADOR DE CLIENTE (INDIVIDUAL + CARGA CSV)
     # =========================================================================
     with tab3:
-        st.subheader("🧮 Evaluador de Riesgo para Nuevos Registros en Tiempo Real")
+        st.subheader("Evaluación de Riesgo para Nuevos Clientes")
         st.markdown(
-            "Evalúe nuevos clientes mediante un **Formulario Individual** o cargando un **Archivo CSV** "
-            "por lotes, utilizando directamente el `Pipeline` serializado (`src/features.py` + modelo)."
+            "Calcule la probabilidad de mora ingresando los datos de un cliente en el **Formulario Individual** "
+            "o cargando un **Archivo CSV** con varios registros a la vez."
         )
 
         modo_simulador = st.radio(
-            "Seleccione el método de ingreso de registros:",
+            "Método de ingreso:",
             ["Formulario Individual", "Carga de Archivo CSV"],
             horizontal=True,
         )
 
         if modo_simulador == "Formulario Individual":
             perfil_preset = st.radio(
-                "Cargar perfil de ejemplo rápido:",
-                ["Personalizado / Cumplidor", "Riesgo Moderado", "Riesgo Crítico"],
+                "Cargar ejemplo predefinido:",
+                ["Personalizado / Al día", "Riesgo Moderado", "Riesgo Crítico"],
                 horizontal=True,
             )
 
-            if perfil_preset == "Personalizado / Cumplidor":
+            if perfil_preset == "Personalizado / Al día":
                 def_vals = dict(cupo=180000, edad=34, pay0=-1, pay2=-1, pay3=-1, bill1=25000, pay_amt1=25000)
             elif perfil_preset == "Riesgo Moderado":
                 def_vals = dict(cupo=80000, edad=29, pay0=0, pay2=0, pay3=1, bill1=64000, pay_amt1=2500)
@@ -985,9 +972,8 @@ def main() -> None:
                 def_vals = dict(cupo=50000, edad=26, pay0=2, pay2=2, pay3=3, bill1=48000, pay_amt1=0)
 
             st.caption(
-                "Rangos válidos esperados: `LIMIT_BAL > 0`, `AGE` entre `18` y `100`, `PAY_AMT >= 0`. "
-                "Los controles permiten ingresar valores fuera de rango (ej. Cupo = 0, Edad = 15 o Pago < 0) "
-                "para comprobar la validación de errores del sistema."
+                "Valores esperados: LIMIT_BAL > 0, AGE entre 18 y 100, PAY_AMT >= 0. "
+                "Si ingresa un valor fuera de rango (por ejemplo Cupo = 0 o Edad = 15), el formulario mostrará un aviso."
             )
 
             clave_preset = perfil_preset.replace(" ", "_").replace("/", "_")
@@ -1138,7 +1124,7 @@ def main() -> None:
                 if not es_valido or registro is None:
                     detalle_err = "\n".join(f"- {err}" for err in errores_ind)
                     st.error(
-                        "**No fue posible evaluar el registro porque contiene valores inválidos:**\n\n"
+                        "**No se pudo evaluar el registro porque hay datos fuera de rango:**\n\n"
                         f"{detalle_err}\n\n"
                         "Corrija los campos indicados y presione nuevamente **Evaluar Riesgo del Cliente**."
                     )
@@ -1156,7 +1142,7 @@ def main() -> None:
                                 value=prob_ind * 100,
                                 number={"suffix": "%"},
                                 delta={"reference": umbral_activo * 100, "suffix": "% vs umbral"},
-                                title={"text": f"Probabilidad de Mora | Segmento: {seg_ind}"},
+                                title={"text": f"Probabilidad de Mora | Nivel: {seg_ind}"},
                                 gauge={
                                     "axis": {"range": [0, 100]},
                                     "bar": {"color": col_ind},
@@ -1177,7 +1163,7 @@ def main() -> None:
                         st.plotly_chart(fig_gauge, width="stretch")
 
                     with d_col:
-                        st.markdown("### Variables Derivadas Calculadas")
+                        st.markdown("### Indicadores Calculados")
                         st.metric(
                             "Utilización Promedio de Cupo",
                             f"{df_ind_feat['UTILIZACION_PROM_CUPO'].iloc[0] * 100:.1f}%",
@@ -1198,21 +1184,21 @@ def main() -> None:
 
         else:
             st.markdown(
-                "Suba un archivo `.csv` delimitado por comas con las **23 columnas base** del esquema UCI. "
-                "Puede descargar la plantilla válida con 2 registros de ejemplo para probar o completar nuevos clientes."
+                "Suba un archivo `.csv` separado por comas con las **23 columnas base** del dataset UCI. "
+                "Puede descargar la plantilla de ejemplo para completar nuevos registros."
             )
 
             col_dl, col_dict = st.columns([1, 2])
             with col_dl:
                 plantilla_bytes = generar_plantilla_csv().to_csv(index=False).encode("utf-8")
                 st.download_button(
-                    label="⬇️ Descargar Plantilla CSV Válida (2 filas ejemplo)",
+                    label="Descargar Plantilla CSV (2 ejemplos)",
                     data=plantilla_bytes,
                     file_name="plantilla_clientes_grupo21.csv",
                     mime="text/csv",
                 )
             with col_dict:
-                with st.expander("📖 Ver las 23 columnas requeridas (`COLUMNAS_BASE`) y rangos válidos"):
+                with st.expander("Ver las 23 columnas requeridas y sus rangos válidos"):
                     df_esquema = pd.DataFrame(
                         [
                             {
@@ -1226,7 +1212,7 @@ def main() -> None:
                     st.dataframe(df_esquema, width="stretch", height=240)
 
             archivo_csv = st.file_uploader(
-                "Cargar archivo CSV de nuevos clientes para predicción por lotes:",
+                "Cargar archivo CSV de clientes:",
                 type=["csv"],
                 key="uploader_clientes_csv",
             )
@@ -1244,30 +1230,30 @@ def main() -> None:
                         lista_err = "\n".join(f"- {err}" for err in errores_csv)
                         if df_pred is None:
                             st.error(
-                                "**El archivo CSV no pudo procesarse debido a los siguientes errores:**\n\n"
+                                "**El archivo CSV no pudo procesarse por los siguientes errores:**\n\n"
                                 f"{lista_err}\n\n"
-                                "Corrija el archivo CSV siguiendo las indicaciones anteriores y vuelva a cargarlo."
+                                "Corrija el archivo y vuelva a cargarlo."
                             )
                         else:
                             st.warning(
-                                "**Se encontraron registros con errores que fueron omitidos; "
-                                "los registros válidos sí fueron evaluados abajo:**\n\n"
+                                "**Se omitieron algunas filas con errores; "
+                                "los registros válidos se muestran abajo:**\n\n"
                                 f"{lista_err}"
                             )
 
                     if df_pred is not None and not df_pred.empty:
                         if sin_errores:
                             st.success(
-                                f"Archivo validado correctamente: **{len(df_pred)}** registro(s) evaluado(s) "
-                                f"con umbral activo `τ = {umbral_activo:.2f}`."
+                                f"Archivo procesado correctamente: **{len(df_pred)}** registro(s) evaluado(s) "
+                                f"con umbral `τ = {umbral_activo:.2f}`."
                             )
 
                         k1, k2, k3 = st.columns(3)
-                        k1.metric("Registros Válidos Evaluados", f"{len(df_pred):,}")
+                        k1.metric("Registros Evaluados", f"{len(df_pred):,}")
                         k2.metric(
                             "Alertas de Mora (DEFAULT_PRED = 1)",
                             f"{int(df_pred['DEFAULT_PRED'].sum()):,}",
-                            f"{df_pred['DEFAULT_PRED'].mean() * 100:.1f}% del lote",
+                            f"{df_pred['DEFAULT_PRED'].mean() * 100:.1f}% del archivo",
                         )
                         k3.metric(
                             "Probabilidad Media de Mora",
@@ -1295,17 +1281,17 @@ def main() -> None:
 
                         csv_pred_bytes = df_pred[cols_orden].to_csv(index=False).encode("utf-8")
                         st.download_button(
-                            label="⬇️ Descargar Predicciones del Lote (CSV)",
+                            label="Descargar Resultados (CSV)",
                             data=csv_pred_bytes,
                             file_name="predicciones_lote_grupo21.csv",
                             mime="text/csv",
                         )
 
     # =========================================================================
-    # TAB 4: GESTIÓN PREVENTIVA Y BENCHMARK DEL MODELO
+    # TAB 4: GESTIÓN PREVENTIVA Y RESULTADOS DEL MODELO
     # =========================================================================
     with tab4:
-        st.subheader("📋 Cartera Priorizada para Cobranza Preventiva")
+        st.subheader("Cartera Priorizada para Cobranza Preventiva")
         if not hay_datos_filtrados:
             _mostrar_aviso_filtros_vacios()
         else:
@@ -1343,28 +1329,28 @@ def main() -> None:
 
             csv_bytes = df_tabla[cols_vista].to_csv(index=False).encode("utf-8")
             st.download_button(
-                label="⬇️ Descargar Cartera Priorizada (CSV)",
+                label="Descargar Cartera Priorizada (CSV)",
                 data=csv_bytes,
                 file_name="cartera_priorizada_riesgo_grupo21.csv",
                 mime="text/csv",
             )
 
         st.divider()
-        st.subheader("🏆 Evidencia Técnica del Modelado (CRISP-DM Fases 4 y 5)")
+        st.subheader("Resultados del Modelado (CRISP-DM Fases 4 y 5)")
         col_m1, col_m2 = st.columns(2)
         with col_m1:
-            st.markdown("**Comparación en Validación Cruzada (5-Fold Estratificada, `random_state=21`)**")
+            st.markdown("**Validación Cruzada (5-Fold Estratificada, `random_state=21`)**")
             df_cv_meta = pd.DataFrame(metadatos["comparacion_modelos_cv"])
             st.dataframe(df_cv_meta.round(4), width="stretch")
 
         with col_m2:
-            st.markdown("**Desempeño Oficial en Conjunto Test (n=4.800)**")
+            st.markdown("**Métricas en Conjunto de Prueba (Test, n=4.800)**")
             df_test_meta = pd.DataFrame(metadatos["metricas_test"])
             st.dataframe(df_test_meta.round(4), width="stretch")
 
         comparacion_test_modelos = metadatos.get("comparacion_test_modelos")
         if comparacion_test_modelos:
-            st.markdown("**Comparativa Multi-Modelo en Conjunto Test (n=4.800, `random_state=21`)**")
+            st.markdown("**Comparativa de Modelos en Conjunto de Prueba (Test, n=4.800, `random_state=21`)**")
             df_comp_test = pd.DataFrame(comparacion_test_modelos)
             st.dataframe(df_comp_test.round(4), width="stretch")
 
