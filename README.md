@@ -1,19 +1,10 @@
-# Proyecto Solemne III: Sistema de Alerta Temprana de Mora Crediticia (Grupo 21)
+# Proyecto: Sistema de Alerta Temprana de Mora Crediticia 
 
 Solución integral de Ciencia de Datos desarrollada bajo la metodología **CRISP-DM** sobre el conjunto de datos *Default of Credit Card Clients* (UCI Machine Learning Repository, ID 350; Yeh & Lien, 2009), orientada al **Jefe de Riesgo Crediticio** de una entidad emisora de tarjetas de crédito.
 
 ---
 
-## Integrantes y Roles — Grupo 21
 
-| Integrante | Rol Principal en el Proyecto (CRISP-DM) |
-| :--- | :--- |
-| **Luis Vergara** | Entendimiento del Negocio, Análisis Exploratorio de Datos (EDA) y Auditoría de Calidad (Fases 1–2) |
-| **Sebastián Flores** | Preparación de Datos e Ingeniería de Características en `src/features.py` (Fase 3) |
-| **Clemente Mera** | Entrenamiento, Validación Cruzada Estratificada, Optimización de Hiperparámetros y Calibración de Umbral (Fases 4–5) |
-| **Alejandro Carvajal** | Desarrollo del Dashboard Interactivo en Streamlit (`app.py`), Validación de Entradas y Despliegue (Fases 6–7) |
-
----
 
 ## Parámetros y Alcance del Proyecto
 - **Grupo:** 21 (`random_state=21` en absolutamente todo proceso estocástico).
