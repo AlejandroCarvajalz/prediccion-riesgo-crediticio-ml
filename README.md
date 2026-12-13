@@ -38,7 +38,7 @@ proyecto_solemne3_grupo21/
 3. **Simulador de Cliente (Individual y Carga CSV):**
    - **Formulario Individual:** Evaluación en tiempo real con validación estricta de rangos (`LIMIT_BAL > 0`, `AGE` entre `18` y `100`, `PAY_AMT >= 0`) y mensajes de error claros ante entradas inválidas.
    - **Carga de Archivo CSV:** Botón de descarga de plantilla válida (`2` filas ejemplo con las `23` columnas de `COLUMNAS_BASE`), validación de archivos vacíos o mal formateados, columnas faltantes, nulos, texto no numérico y valores fuera de dominio, generando `DEFAULT_PRED`, `PROBABILIDAD_MORA`, `SEGMENTO_RIESGO` y `ACCION_RECOMENDADA` descargables en CSV.
-4. **📋 Gestión Preventiva y Modelo:** Cartera priorizada exportable y tablas de desempeño técnico (validación cruzada, métricas en Test y comparativa multi-modelo cuando está disponible en los metadatos).
+4. **Gestión Preventiva y Modelo:** Cartera priorizada exportable y tablas de desempeño técnico (validación cruzada, métricas en Test y comparativa multi-modelo cuando está disponible en los metadatos).
 
 ---
 
