@@ -10,7 +10,7 @@ Solución integral de Ciencia de Datos desarrollada bajo la metodología **CRISP
 - **Grupo:** 21 (`random_state=21` en absolutamente todo proceso estocástico).
 - **Muestra de trabajo:** Submuestra estratificada del **80%** (`24.000` de `30.000` registros) sobre la variable objetivo `DEFAULT` (originalmente `default payment next month`), particionada en `19.200` clientes de entrenamiento y `4.800` de prueba (Test).
 - **Hallazgo principal:** El modelo `HistGradientBoostingClassifier` alcanza `ROC-AUC = 0,787` en Test. Al calibrar el umbral de decisión a `τ* = 0,16` (costo asimétrico `FN = 5x`, `FP = 1x`), la captura de morosos (Recall) sube de `35,2%` a `78,9%` reduciendo el costo operativo esperado en `27,5%`.
-- **Idioma:** Todo el código, gráficos, validaciones, documentación y dashboard están redactados en **español**.
+
 
 ---
 
