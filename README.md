@@ -92,7 +92,7 @@ Para publicar la aplicación en la nube manteniendo el código en un repositorio
    - Haz clic en **Create app** → selecciona el **repositorio privado**, la rama (`main`) y define `app.py` (o la ruta relativa `proyecto_solemne3_grupo21/app.py` si el repositorio contiene subcarpetas) como **Main file path**.
    - Streamlit instalará automáticamente las versiones fijadas en `requirements.txt`.
 3. **Configurar acceso público sin credenciales (*App Sharing*):**
-   - Una vez desplegada la aplicación, abre el menú **Manage app / Settings (⚙️) → Sharing**.
+   - Una vez desplegada la aplicación, abre el menú **Manage app / Settings () → Sharing**.
    - En la sección **Who can view this app**, selecciona **This app is public and searchable** (acceso público para cualquier persona con el enlace, **sin requerir credenciales ni inicio de sesión** en GitHub o Streamlit).
    - El código fuente permanece **privado** en GitHub mientras la URL pública `https://<tu-app>.streamlit.app` queda abierta para revisión.
 4. **Verificación previa a la entrega:**
