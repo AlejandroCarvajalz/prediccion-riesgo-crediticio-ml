@@ -80,7 +80,7 @@ jupyter nbconvert --to notebook --execute --inplace 02_Modelado_y_Evaluacion.ipy
 
 ---
 
-## Despliegue en Streamlit Community Cloud (Repositorio Privado con Acceso Público sin Credenciales)
+## Despliegue en Streamlit Community Cloud 
 
 Para publicar la aplicación en la nube manteniendo el código en un repositorio privado de GitHub pero permitiendo el acceso público sin inicio de sesión para evaluación (Requisitos 9.1 y 9.5):
 
