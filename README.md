@@ -80,20 +80,4 @@ jupyter nbconvert --to notebook --execute --inplace 02_Modelado_y_Evaluacion.ipy
 
 ---
 
-## Despliegue en Streamlit Community Cloud 
 
-Para publicar la aplicación en la nube manteniendo el código en un repositorio privado de GitHub pero permitiendo el acceso público sin inicio de sesión para evaluación (Requisitos 9.1 y 9.5):
-
-1. **Preparar el repositorio privado en GitHub:**
-   - Crea un repositorio **Private** en GitHub y sube la carpeta completa `proyecto_solemne3_grupo21/` verificando que queden versionados `app.py`, `requirements.txt`, `src/features.py`, `models/pipeline_riesgo_grupo21.joblib`, `models/metadatos_modelo.json` y `data/predicciones_test_dashboard.csv`.
-   - No se requieren *Secrets* ni claves de API externas, ya que todos los artefactos de inferencia y evaluación residen dentro del repositorio.
-2. **Conectar en Streamlit Community Cloud:**
-   - Ingresa a [share.streamlit.io](https://share.streamlit.io/) con tu cuenta vinculada a GitHub y autoriza el acceso de Streamlit al repositorio privado correspondiente.
-   - Haz clic en **Create app** → selecciona el **repositorio privado**, la rama (`main`) y define `app.py` (o la ruta relativa `proyecto_solemne3_grupo21/app.py` si el repositorio contiene subcarpetas) como **Main file path**.
-   - Streamlit instalará automáticamente las versiones fijadas en `requirements.txt`.
-3. **Configurar acceso público sin credenciales (*App Sharing*):**
-   - Una vez desplegada la aplicación, abre el menú **Manage app / Settings () → Sharing**.
-   - En la sección **Who can view this app**, selecciona **This app is public and searchable** (acceso público para cualquier persona con el enlace, **sin requerir credenciales ni inicio de sesión** en GitHub o Streamlit).
-   - El código fuente permanece **privado** en GitHub mientras la URL pública `https://<tu-app>.streamlit.app` queda abierta para revisión.
-4. **Verificación previa a la entrega:**
-   - Abre el enlace público `.streamlit.app` en una **ventana privada/incógnito** del navegador (sin sesión activa) y comprueba que carga directamente sin solicitar login, que las 4 pestañas funcionan, y que tanto el simulador individual como la carga de CSV responden correctamente.
