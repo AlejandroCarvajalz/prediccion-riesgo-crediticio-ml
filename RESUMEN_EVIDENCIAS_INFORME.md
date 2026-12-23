@@ -1,4 +1,4 @@
-# Resumen Completo de Evidencias Técnicas para Informe — Grupo 21 (Solemne III)
+# Resumen Completo de Evidencias Técnicas para Informe 
 
 **Proyecto:** Sistema de Alerta Temprana de Mora Crediticia (*Default of Credit Card Clients*)  
 **Metodología:** CRISP-DM 1.0 (Requisitos `1.1` a `9.6` de la rúbrica USS)  
