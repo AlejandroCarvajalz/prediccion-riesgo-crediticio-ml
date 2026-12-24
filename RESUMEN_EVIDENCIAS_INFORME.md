@@ -1,7 +1,7 @@
 # Resumen Completo de Evidencias Técnicas para Informe 
 
 **Proyecto:** Sistema de Alerta Temprana de Mora Crediticia (*Default of Credit Card Clients*)  
-**Metodología:** CRISP-DM 1.0 (Requisitos `1.1` a `9.6` de la rúbrica USS)  
+**Metodología:** CRISP-DM 1.0 
 **Semilla aleatoria obligatoria:** `21` (`n_jobs = 1`) en todo proceso estocástico  
 **Destinatario de negocio:** Jefe de Riesgo Crediticio  
 **Integrantes Grupo 21:** Luis Vergara, Sebastián Flores, Clemente Mera, Alejandro Carvajal  
