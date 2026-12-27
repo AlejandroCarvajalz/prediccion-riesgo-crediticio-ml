@@ -67,7 +67,7 @@ En `Cuaderno 1, Celda 8` se documentan programáticamente las 24 variables de an
 - **3.3 Diagnóstico PCA sin fuga (`Cuaderno 1, Celdas 22 y 23`):** Ajustado exclusivamente sobre Train (`19.200 × 23` numéricas/ordinales post-transformador, `random_state=21`). **`9` componentes alcanzan `82,85%` de varianza acumulada** (`CP1=31,78%`, `CP2=20,10%`, `CP3=6,83%`, `CP4=4,66%`, `CP5=4,27%`, `CP6=4,10%`, `CP7=3,87%`, `CP8=3,72%`, `CP9=3,52%`). **Decisión:** NO usar PCA en el modelo productivo para no sacrificar la explicabilidad ante el Jefe de Riesgo Crediticio.
 - **3.4 Ingeniería de Características (`src/features.py`, `Cuaderno 1, Celdas 24–25` y `Cuaderno 2, Celda 10`):**
 
-| Variable Nueva | Media / Mediana Cumplidor (`0`) | Media / Mediana Moroso (`1`) | Interpretación de Riesgo |
+| Variable Nueva | Media / Mediana Cumplidor (`0`) | Media / Mediana Moroso (`1`) | Interpretación de Riesgo|
 | :--- | :---: | :---: | :--- |
 | `UTILIZACION_PROM_CUPO` | `0,3520` / `0,2431` | `0,4476` / `0,4634` | Morosos casi duplican mediana de utilización |
 | `RATIO_PAGO_FACTURA` | `0,4204` / `0,1126` | `0,2987` / `0,0561` | Morosos amortizan la mitad en mediana |
