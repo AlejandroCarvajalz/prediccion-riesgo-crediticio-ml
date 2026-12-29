@@ -69,7 +69,7 @@ Los artefactos preentrenados (`models/pipeline_riesgo_grupo21.joblib`, `models/m
 ```bash
 streamlit run app.py
 ```
-Luego abre en tu navegador la URL indicada en consola (por defecto `http://localhost:8501`).
+Luego abre en tu navegador la URL indicada en consola (por defecto `http://localhost:8501`)
 
 ### 4. Re-ejecutar los Cuadernos CRISP-DM (opcional)
 Si deseas reproducir todo el flujo desde la descarga del dataset UCI hasta el entrenamiento y exportación de artefactos:
